@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kaseb-tilawat.github.io/sitemap.xml
