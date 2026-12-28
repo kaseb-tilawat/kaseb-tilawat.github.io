@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تلاوات الشيخ أحمد كاسب</title>
+<meta name="theme-color" content="#0b3d2e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b3d2e'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='%23e8d9a8' font-family='serif'%3E%D9%82%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f6f4ee; --card:#ffffff; --ink:#17251f; --muted:#6b7a72;
+    --green:#0b3d2e; --green2:#14603f; --gold:#c8a94a; --line:#e5e1d6;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Naskh Arabic","Arial",sans-serif;
+    background:var(--bg); color:var(--ink); padding-bottom:190px;
+  }
+  header{
+    background:linear-gradient(160deg,#0b3d2e 0%,#14603f 100%);
+    color:#f3efe2; padding:22px 18px 16px; border-radius:0 0 22px 22px;
+    box-shadow:0 6px 18px rgba(11,61,46,.18); position:relative; overflow:hidden;
+  }
+  header:after{
+    content:""; position:absolute; inset:auto -40px -70px auto; width:180px; height:180px;
+    border:2px solid rgba(200,169,74,.35); border-radius:50%;
+  }
+  h1{margin:0; font-size:20px; font-weight:700; letter-spacing:.2px}
+  .sub{margin:6px 0 0; font-size:13px; color:#cfe0d6}
+  .search{
+    margin-top:14px; width:100%; padding:12px 14px; border-radius:12px; border:0;
+    font-size:15px; background:rgba(255,255,255,.14); color:#fff; outline:none;
+  }
+  .search::placeholder{color:#c6d8cd}
+  .tabs{display:flex; gap:8px; margin-top:12px}
+  .tab{
+    flex:1; padding:9px 10px; border-radius:10px; border:1px solid rgba(255,255,255,.25);
+    background:transparent; color:#e6eee9; font-size:13.5px; font-family:inherit; cursor:pointer;
+  }
+  .tab.on{background:var(--gold); border-color:var(--gold); color:#221d08; font-weight:700}
+  main{padding:12px 12px 0; max-width:720px; margin:0 auto}
+  ul{list-style:none; margin:0; padding:0}
+  li{
+    display:flex; align-items:center; gap:12px; background:var(--card);
+    border:1px solid var(--line); border-radius:14px; padding:11px 12px; margin-bottom:8px;
+    cursor:pointer;
+  }
+  li.playing{border-color:var(--green2); box-shadow:0 0 0 2px rgba(20,96,63,.15)}
+  .num{
+    flex:0 0 38px; height:38px; border-radius:50%; display:grid; place-items:center;
+    background:#eef3ef; color:var(--green); font-size:13px; font-weight:700;
+  }
+  li.playing .num{background:var(--green); color:#fff}
+  .info{flex:1; min-width:0}
+  .name{font-size:16px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .meta{font-size:12px; color:var(--muted); margin-top:3px}
+  .fav{
+    flex:0 0 36px; height:36px; border:0; background:transparent; font-size:18px;
+    color:#c3c8c4; cursor:pointer; line-height:1;
+  }
+  .fav.on{color:var(--gold)}
+  .empty{text-align:center; color:var(--muted); font-size:14px; padding:30px 10px}
+  .player{
+    position:fixed; left:0; right:0; bottom:0; background:var(--green); color:#f3efe2;
+    padding:12px 14px calc(12px + env(safe-area-inset-bottom)); box-shadow:0 -8px 24px rgba(0,0,0,.18);
+    border-radius:18px 18px 0 0;
+  }
+  .player.hidden{display:none}
+  .now{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px}
+  .now b{font-size:15px; font-weight:700}
+  .now span{font-size:12px; color:#bfd3c7}
+  audio{width:100%; height:40px; border-radius:10px; display:block}
+  .err{
+    margin:10px 12px 0; padding:10px 12px; border-radius:10px; font-size:13px;
+    background:#fdecec; color:#8a1c1c; border:1px solid #f3c9c9;
+  }
+  .footer{text-align:center; color:var(--muted); font-size:11.5px; padding:18px 10px 6px; line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+  <h1>تلاوات الشيخ أحمد كاسب</h1>
+  <p class="sub">المصحف المرتل كامل — ١١٤ سورة</p>
+  <input id="search" class="search" type="search" placeholder="ابحث باسم السورة أو رقمها…" autocomplete="off">
+  <div class="tabs">
+    <button class="tab on" data-filter="all">كل السور</button>
+    <button class="tab" data-filter="fav">المفضلة ★</button>
+  </div>
+</header>
+<main>
+  <div id="err" class="err" hidden>تعذر تحميل الصوت. تأكد من اتصال الإنترنت وجرب تاني.</div>
+  <ul id="list"></ul>
+  <div class="footer">الصوت بيتبث من أرشيف الإنترنت (archive.org)<br>تلاوات الشيخ أحمد كاسب — ١٤٤٦ هـ</div>
+</main>
+
+<div id="player" class="player hidden">
+  <div class="now"><b id="nowTitle">—</b><span id="nowMeta"></span></div>
+  <audio id="audio" controls preload="none" playsinline></audio>
+</div>
+
+<script>
+const SURAHS = [{"n":1,"name":"ٱلْفَاتِحَةِ","en":"Al-Faatiha","dur":36.1,"file":"001.mp3"},{"n":2,"name":"البَقَرَةِ","en":"Al-Baqara","dur":7058.7,"file":"002.mp3"},{"n":3,"name":"آلِ عِمۡرَانَ","en":"Aal-i-Imraan","dur":4217.3,"file":"003.mp3"},{"n":4,"name":"النِّسَاءِ","en":"An-Nisaa","dur":4569.6,"file":"004.mp3"},{"n":5,"name":"المَائـِدَةِ","en":"Al-Maaida","dur":3320.5,"file":"005.mp3"},{"n":6,"name":"الأَنۡعَامِ","en":"Al-An'aam","dur":3696.9,"file":"006.mp3"},{"n":7,"name":"الأَعۡرَافِ","en":"Al-A'raaf","dur":4176.0,"file":"007.mp3"},{"n":8,"name":"الأَنفَالِ","en":"Al-Anfaal","dur":1612.1,"file":"008.mp3"},{"n":9,"name":"التَّوۡبَةِ","en":"At-Tawba","dur":3114.7,"file":"009.mp3"},{"n":10,"name":"يُونُسَ","en":"Yunus","dur":2147.8,"file":"010.mp3"},{"n":11,"name":"هُودٍ","en":"Hud","dur":2315.4,"file":"011.mp3"},{"n":12,"name":"يُوسُفَ","en":"Yusuf","dur":2335.3,"file":"012.mp3"},{"n":13,"name":"الرَّعۡدِ","en":"Ar-Ra'd","dur":1125.5,"file":"013.mp3"},{"n":14,"name":"إِبۡرَاهِيمَ","en":"Ibrahim","dur":1089.2,"file":"014.mp3"},{"n":15,"name":"الحِجۡرِ","en":"Al-Hijr","dur":789.5,"file":"015.mp3"},{"n":16,"name":"النَّحۡلِ","en":"An-Nahl","dur":2155.0,"file":"016.mp3"},{"n":17,"name":"الإِسۡرَاءِ","en":"Al-Israa","dur":1843.3,"file":"017.mp3"},{"n":18,"name":"الكَهۡفِ","en":"Al-Kahf","dur":1968.0,"file":"018.mp3"},{"n":19,"name":"مَرۡيَمَ","en":"Maryam","dur":1218.5,"file":"019.mp3"},{"n":20,"name":"طه","en":"Taa-Haa","dur":1647.3,"file":"020.mp3"},{"n":21,"name":"الأَنبِيَاءِ","en":"Al-Anbiyaa","dur":1522.3,"file":"021.mp3"},{"n":22,"name":"الحَجِّ","en":"Al-Hajj","dur":1524.1,"file":"022.mp3"},{"n":23,"name":"المُؤۡمِنُونَ","en":"Al-Muminoon","dur":1290.9,"file":"023.mp3"},{"n":24,"name":"النُّورِ","en":"An-Noor","dur":1652.3,"file":"024.mp3"},{"n":25,"name":"الفُرۡقَانِ","en":"Al-Furqaan","dur":1072.8,"file":"025.mp3"},{"n":26,"name":"الشُّعَرَاءِ","en":"Ash-Shu'araa","dur":1606.1,"file":"026.mp3"},{"n":27,"name":"النَّمۡلِ","en":"An-Naml","dur":1391.6,"file":"027.mp3"},{"n":28,"name":"القَصَصِ","en":"Al-Qasas","dur":1752.5,"file":"028.mp3"},{"n":29,"name":"العَنكَبُوتِ","en":"Al-Ankaboot","dur":1254.1,"file":"029.mp3"},{"n":30,"name":"الرُّومِ","en":"Ar-Room","dur":1014.0,"file":"030.mp3"},{"n":31,"name":"لُقۡمَانَ","en":"Luqman","dur":647.0,"file":"031.mp3"},{"n":32,"name":"السَّجۡدَةِ","en":"As-Sajda","dur":466.0,"file":"032.mp3"},{"n":33,"name":"الأَحۡزَابِ","en":"Al-Ahzaab","dur":1638.1,"file":"033.mp3"},{"n":34,"name":"سَبَإٍ","en":"Saba","dur":985.0,"file":"034.mp3"},{"n":35,"name":"فَاطِرٍ","en":"Faatir","dur":940.3,"file":"035.mp3"},{"n":36,"name":"يسٓ","en":"Yaseen","dur":915.0,"file":"036.mp3"},{"n":37,"name":"الصَّافَّاتِ","en":"As-Saaffaat","dur":1144.3,"file":"037.mp3"},{"n":38,"name":"صٓ","en":"Saad","dur":928.5,"file":"038.mp3"},{"n":39,"name":"الزُّمَرِ","en":"Az-Zumar","dur":1516.4,"file":"039.mp3"},{"n":40,"name":"غَافِرٍ","en":"Ghafir","dur":1404.6,"file":"040.mp3"},{"n":41,"name":"فُصِّلَتۡ","en":"Fussilat","dur":965.0,"file":"041.mp3"},{"n":42,"name":"الشُّورَىٰ","en":"Ash-Shura","dur":990.3,"file":"042.mp3"},{"n":43,"name":"الزُّخۡرُفِ","en":"Az-Zukhruf","dur":986.8,"file":"043.mp3"},{"n":44,"name":"الدُّخَانِ","en":"Ad-Dukhaan","dur":446.1,"file":"044.mp3"},{"n":45,"name":"الجَاثِيَةِ","en":"Al-Jaathiya","dur":545.9,"file":"045.mp3"},{"n":46,"name":"الأَحۡقَافِ","en":"Al-Ahqaf","dur":761.5,"file":"046.mp3"},{"n":47,"name":"مُحَمَّدٍ","en":"Muhammad","dur":657.4,"file":"047.mp3"},{"n":48,"name":"الفَتۡحِ","en":"Al-Fath","dur":710.1,"file":"048.mp3"},{"n":49,"name":"الحُجُرَاتِ","en":"Al-Hujuraat","dur":432.1,"file":"049.mp3"},{"n":50,"name":"قٓ","en":"Qaaf","dur":486.8,"file":"050.mp3"},{"n":51,"name":"الذَّارِيَاتِ","en":"Adh-Dhaariyat","dur":493.1,"file":"051.mp3"},{"n":52,"name":"الطُّورِ","en":"At-Tur","dur":422.1,"file":"052.mp3"},{"n":53,"name":"النَّجۡمِ","en":"An-Najm","dur":472.0,"file":"053.mp3"},{"n":54,"name":"القَمَرِ","en":"Al-Qamar","dur":487.4,"file":"054.mp3"},{"n":55,"name":"الرَّحۡمَٰن","en":"Ar-Rahmaan","dur":614.0,"file":"055.mp3"},{"n":56,"name":"الوَاقِعَةِ","en":"Al-Waaqia","dur":623.3,"file":"056.mp3"},{"n":57,"name":"الحَدِيدِ","en":"Al-Hadid","dur":775.5,"file":"057.mp3"},{"n":58,"name":"المُجَادلَةِ","en":"Al-Mujaadila","dur":554.5,"file":"058.mp3"},{"n":59,"name":"الحَشۡرِ","en":"Al-Hashr","dur":532.8,"file":"059.mp3"},{"n":60,"name":"المُمۡتَحنَةِ","en":"Al-Mumtahana","dur":478.1,"file":"060.mp3"},{"n":61,"name":"الصَّفِّ","en":"As-Saff","dur":534.2,"file":"061.mp3"},{"n":62,"name":"الجُمُعَةِ","en":"Al-Jumu'a","dur":245.8,"file":"062.mp3"},{"n":63,"name":"المُنَافِقُونَ","en":"Al-Munaafiqoon","dur":254.9,"file":"063.mp3"},{"n":64,"name":"التَّغَابُنِ","en":"At-Taghaabun","dur":344.6,"file":"064.mp3"},{"n":65,"name":"الطَّلَاقِ","en":"At-Talaaq","dur":381.4,"file":"065.mp3"},{"n":66,"name":"التَّحۡرِيمِ","en":"At-Tahrim","dur":353.2,"file":"066.mp3"},{"n":67,"name":"المُلۡكِ","en":"Al-Mulk","dur":452.5,"file":"067.mp3"},{"n":68,"name":"القَلَمِ","en":"Al-Qalam","dur":417.6,"file":"068.mp3"},{"n":69,"name":"الحَاقَّةِ","en":"Al-Haaqqa","dur":390.9,"file":"069.mp3"},{"n":70,"name":"المَعَارِجِ","en":"Al-Ma'aarij","dur":271.5,"file":"070.mp3"},{"n":71,"name":"نُوحٍ","en":"Nooh","dur":284.4,"file":"071.mp3"},{"n":72,"name":"الجِنِّ","en":"Al-Jinn","dur":345.9,"file":"072.mp3"},{"n":73,"name":"المُزَّمِّلِ","en":"Al-Muzzammil","dur":254.7,"file":"073.mp3"},{"n":74,"name":"المُدَّثِّرِ","en":"Al-Muddaththir","dur":331.8,"file":"074.mp3"},{"n":75,"name":"القِيَامَةِ","en":"Al-Qiyaama","dur":218.2,"file":"075.mp3"},{"n":76,"name":"الإِنسَانِ","en":"Al-Insaan","dur":302.3,"file":"076.mp3"},{"n":77,"name":"المُرۡسَلَاتِ","en":"Al-Mursalaat","dur":265.4,"file":"077.mp3"},{"n":78,"name":"النَّبَإِ","en":"An-Naba","dur":243.2,"file":"078.mp3"},{"n":79,"name":"النَّازِعَاتِ","en":"An-Naazi'aat","dur":252.1,"file":"079.mp3"},{"n":80,"name":"عَبَسَ","en":"Abasa","dur":218.4,"file":"080.mp3"},{"n":81,"name":"التَّكۡوِيرِ","en":"At-Takwir","dur":135.2,"file":"081.mp3"},{"n":82,"name":"الانفِطَارِ","en":"Al-Infitaar","dur":106.5,"file":"082.mp3"},{"n":83,"name":"المُطَفِّفِينَ","en":"Al-Mutaffifin","dur":226.3,"file":"083.mp3"},{"n":84,"name":"الانشِقَاقِ","en":"Al-Inshiqaaq","dur":139.3,"file":"084.mp3"},{"n":85,"name":"البُرُوجِ","en":"Al-Burooj","dur":125.8,"file":"085.mp3"},{"n":86,"name":"الطَّارِقِ","en":"At-Taariq","dur":88.2,"file":"086.mp3"},{"n":87,"name":"الأَعۡلَىٰ","en":"Al-A'laa","dur":88.7,"file":"087.mp3"},{"n":88,"name":"الغَاشِيَةِ","en":"Al-Ghaashiya","dur":120.3,"file":"088.mp3"},{"n":89,"name":"الفَجۡرِ","en":"Al-Fajr","dur":188.1,"file":"089.mp3"},{"n":90,"name":"البَلَدِ","en":"Al-Balad","dur":108.2,"file":"090.mp3"},{"n":91,"name":"الشَّمۡسِ","en":"Ash-Shams","dur":80.9,"file":"091.mp3"},{"n":92,"name":"اللَّيۡلِ","en":"Al-Lail","dur":91.6,"file":"092.mp3"},{"n":93,"name":"الضُّحَىٰ","en":"Ad-Dhuhaa","dur":55.9,"file":"093.mp3"},{"n":94,"name":"الشَّرۡحِ","en":"Ash-Sharh","dur":31.8,"file":"094.mp3"},{"n":95,"name":"التِّينِ","en":"At-Tin","dur":43.6,"file":"095.mp3"},{"n":96,"name":"العَلَقِ","en":"Al-Alaq","dur":91.4,"file":"096.mp3"},{"n":97,"name":"القَدۡرِ","en":"Al-Qadr","dur":37.1,"file":"097.mp3"},{"n":98,"name":"البَيِّنَةِ","en":"Al-Bayyina","dur":108.7,"file":"098.mp3"},{"n":99,"name":"الزَّلۡزَلَةِ","en":"Az-Zalzala","dur":50.3,"file":"099.mp3"},{"n":100,"name":"العَادِيَاتِ","en":"Al-Aadiyaat","dur":60.4,"file":"100.mp3"},{"n":101,"name":"القَارِعَةِ","en":"Al-Qaari'a","dur":50.4,"file":"101.mp3"},{"n":102,"name":"التَّكَاثُرِ","en":"At-Takaathur","dur":41.4,"file":"102.mp3"},{"n":103,"name":"العَصۡرِ","en":"Al-Asr","dur":20.7,"file":"103.mp3"},{"n":104,"name":"الهُمَزَةِ","en":"Al-Humaza","dur":44.3,"file":"104.mp3"},{"n":105,"name":"الفِيلِ","en":"Al-Fil","dur":29.3,"file":"105.mp3"},{"n":106,"name":"قُرَيۡشٍ","en":"Quraish","dur":28.0,"file":"106.mp3"},{"n":107,"name":"المَاعُونِ","en":"Al-Maa'un","dur":35.0,"file":"107.mp3"},{"n":108,"name":"الكَوۡثَرِ","en":"Al-Kawthar","dur":16.1,"file":"108.mp3"},{"n":109,"name":"الكَافِرُونَ","en":"Al-Kaafiroon","dur":38.4,"file":"109.mp3"},{"n":110,"name":"النَّصۡرِ","en":"An-Nasr","dur":26.8,"file":"110.mp3"},{"n":111,"name":"المَسَدِ","en":"Al-Masad","dur":34.2,"file":"111.mp3"},{"n":112,"name":"الإِخۡلَاصِ","en":"Al-Ikhlaas","dur":16.6,"file":"112.mp3"},{"n":113,"name":"الفَلَقِ","en":"Al-Falaq","dur":27.8,"file":"113.mp3"},{"n":114,"name":"النَّاسِ","en":"An-Naas","dur":37.3,"file":"114.mp3"}];
+const BASE = "https://archive.org/download/Ahmad-Kaseb/";
+const audio = document.getElementById("audio");
+const listEl = document.getElementById("list");
+const errEl = document.getElementById("err");
+const player = document.getElementById("player");
+const nowTitle = document.getElementById("nowTitle");
+const nowMeta = document.getElementById("nowMeta");
+
+const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+const toAr = n => String(n).replace(/\d/g, d => AR_DIGITS[+d]);
+const fmt = s => {
+  if (!s && s !== 0) return "";
+  s = Math.round(s);
+  const m = Math.floor(s / 60), r = s % 60;
+  return toAr(m) + ":" + toAr(String(r).padStart(2, "0"));
+};
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("kaseb." + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("kaseb." + k, JSON.stringify(v)); } catch (e) {} }
+};
+let favs = store.get("favs", []);
+let filter = "all";
+let current = null;
+
+function render() {
+  const q = document.getElementById("search").value.trim();
+  const qn = q.replace(/[٠-٩]/g, d => AR_DIGITS.indexOf(d));
+  const items = SURAHS.filter(s => {
+    if (filter === "fav" && !favs.includes(s.n)) return false;
+    if (!q) return true;
+    return s.name.includes(q) || s.en.toLowerCase().includes(q.toLowerCase()) || String(s.n) === qn;
+  });
+  listEl.innerHTML = "";
+  if (!items.length) {
+    const d = document.createElement("div");
+    d.className = "empty";
+    d.textContent = filter === "fav" ? "مفيش سور في المفضلة لسه — دوس على النجمة جنب أي سورة." : "مفيش نتائج للبحث ده.";
+    listEl.appendChild(d);
+    return;
+  }
+  items.forEach(s => {
+    const li = document.createElement("li");
+    if (current && current.n === s.n) li.className = "playing";
+    li.dataset.n = s.n;
+    li.innerHTML = '<div class="num">' + toAr(s.n) + '</div>' +
+      '<div class="info"><div class="name">سورة ' + s.name + '</div>' +
+      '<div class="meta">' + s.en + ' · ' + fmt(s.dur) + '</div></div>';
+    const b = document.createElement("button");
+    b.className = "fav" + (favs.includes(s.n) ? " on" : "");
+    b.type = "button";
+    b.setAttribute("aria-label", "المفضلة");
+    b.textContent = favs.includes(s.n) ? "★" : "☆";
+    b.addEventListener("click", e => {
+      e.stopPropagation();
+      favs = favs.includes(s.n) ? favs.filter(x => x !== s.n) : favs.concat(s.n);
+      store.set("favs", favs);
+      render();
+    });
+    li.appendChild(b);
+    li.addEventListener("click", () => play(s));
+    listEl.appendChild(li);
+  });
+}
+
+function play(s) {
+  current = s;
+  errEl.hidden = true;
+  player.classList.remove("hidden");
+  nowTitle.textContent = "سورة " + s.name;
+  nowMeta.textContent = toAr(s.n) + " / ١١٤";
+  audio.src = BASE + s.file;
+  audio.play().catch(() => {});
+  store.set("last", s.n);
+  render();
+  if (window.scrollY > 120) window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+audio.addEventListener("ended", () => {
+  if (!current) return;
+  const i = SURAHS.findIndex(x => x.n === current.n);
+  if (i >= 0 && i < SURAHS.length - 1) play(SURAHS[i + 1]);
+});
+audio.addEventListener("error", () => {
+  if (audio.src) errEl.hidden = false;
+});
+
+document.getElementById("search").addEventListener("input", render);
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  filter = t.dataset.filter;
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === t));
+  render();
+}));
+
+render();
+</script>
+</body>
+</html>
