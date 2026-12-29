@@ -2,7 +2,7 @@
    - caches the app shell so the page opens offline
    - serves downloaded surahs from Cache Storage, including Range requests */
 
-const SHELL_CACHE = "kaseb-shell-v2";
+const SHELL_CACHE = "kaseb-shell-v3";
 const AUDIO_CACHE = "kaseb-audio-v1";
 const SHELL_FILES = [
   "./",
